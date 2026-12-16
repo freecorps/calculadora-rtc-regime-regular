@@ -4,11 +4,14 @@
 package br.gov.serpro.rtc.testesintegracao.nfse;
 
 import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +37,20 @@ class Teste_nfse_1_consultarIndicadoresOperacao {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()", greaterThan(-1)))
                 .andExpect(jsonPath("$").isArray());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "2026-12-06, 0",
+        "2026-12-07, 1",
+        "2026-12-08, 1"
+    })
+    void teste_controller_respeitarInicioVigenciaIndicador020102(String data, int quantidadeEsperada) throws Exception {
+        // A migração V0074 adiou o início da vigência para 07/12/2026.
+        mockMvc.perform(get("/calculadora/nfse/indicador-operacao")
+                .param("dataOcorrenciaFatoGerador", data))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.cIndOp == '020102')]", hasSize(quantidadeEsperada)));
     }
 
     @Test
