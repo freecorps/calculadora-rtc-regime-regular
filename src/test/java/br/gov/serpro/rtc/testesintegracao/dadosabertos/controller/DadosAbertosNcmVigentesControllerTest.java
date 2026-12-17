@@ -22,7 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 @TestPropertySource(locations = "classpath:application-testes.yml")
 @ActiveProfiles("testes")
-class DadosAbertosNcmVigentesControllerIT {
+class DadosAbertosNcmVigentesControllerTest {
 
     private static final String ENDPOINT = "/calculadora/dados-abertos/ncm/vigentes";
     private static final String DATA_VALIDA = "2026-01-01";
