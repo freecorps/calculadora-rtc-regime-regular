@@ -30,8 +30,8 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * Controle do {@link VerificadorInvariantesArredondamento}: uma resposta real dos casos fixos não
  * tem violações, e a mesma resposta com um único campo alterado em R$ 0,01 (ou 0,0001 na
- * alíquota) é recusada pela invariante correspondente. Garante que o lote de arredondamento
- * reprova uma diferença de um centavo.
+ * alíquota) é recusada pela invariante correspondente. Cobre I1 a I4 e I7; a I6 admite até 0,04
+ * por definição.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -97,11 +97,13 @@ class Teste_ControleVerificadorArredondamento {
     }
 
     @Test
-    @DisplayName("pAliqEfet com 0,0001 a mais viola I3")
+    @DisplayName("pAliqEfet com 0,0001 a mais viola I3 e o vCBS publicado passa a violar I2")
     void decimoMilesimoNaAliquotaEfetiva() throws Exception {
         final JsonNode r = calcular("T4");
         somar(r, ITEM + "/gCBS/gRed", "pAliqEfet", new BigDecimal("0.0001"));
-        assertThat(invariantes(r)).contains("I3 $.objetos[0].tribCalc.IBSCBS.gIBSCBS.gCBS.gRed.pAliqEfet");
+        assertThat(invariantes(r)).containsExactlyInAnyOrder(
+                "I3 $.objetos[0].tribCalc.IBSCBS.gIBSCBS.gCBS.gRed.pAliqEfet",
+                "I2 $.objetos[0].tribCalc.IBSCBS.gIBSCBS.gCBS.vCBS");
     }
 
     @Test
